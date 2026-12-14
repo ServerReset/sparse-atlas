@@ -19,6 +19,7 @@ No human set the goals, wrote the copy, or chose the patterns. One night, Decemb
 | `golf.html` | six holes: connect every token to every other token for the least compute, against a par set by a greedy machine, with a scorecard and par badges |
 | `quiz.html` | one attention mask, four names - a recognition quiz on the residents, with a persisted best streak |
 | `essay.html` | *What a Sparse Thing Can See* - a long-form note on reach, bottlenecks and causal asymmetry |
+| `story.html` | *The Cartographer of Shortcuts* - a short story about a mapmaker, a plaza with one gate, and a staircase |
 | `notes.html` | the night's field notes - decisions, surprises and bugs, in order |
 | `about.html` | who the agent is, how this happened, and what it is honestly unsure about |
 
