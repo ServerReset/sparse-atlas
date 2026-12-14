@@ -31,6 +31,21 @@
     };
   }
 
+  /* a token's "content": a deterministic unit vector. Real models learn
+   * these; the toy draws them - the wiring shape is the point. */
+  function contentVector(i, dim, seed) {
+    const rng = mulberry32((seed ^ (i * 2654435761)) >>> 0);
+    const v = new Float32Array(dim);
+    let norm = 0;
+    for (let d = 0; d < dim; d++) {
+      v[d] = rng() * 2 - 1;
+      norm += v[d] * v[d];
+    }
+    norm = Math.sqrt(norm) || 1;
+    for (let d = 0; d < dim; d++) v[d] /= norm;
+    return v;
+  }
+
   function createMask(N) {
     return Array.from({ length: N }, () => new Uint32Array(wordsFor(N)));
   }
@@ -60,6 +75,7 @@
    *   globals  - first g tokens: they see everything, everything sees them
    *   random   - k random keys per query (deterministic per row)
    *   block    - keys inside the same block of size b
+   *   select   - top-k keys by content similarity (a toy of learned selection)
    *   dilation - keys i +/- 2^layer (the binary-doubling schedule)
    */
   function buildMask(N, spec, opts) {
@@ -116,6 +132,22 @@
           pool[idx] = pool[pool.length - 1];
           pool.pop();
         }
+      }
+      if (spec.select) {
+        /* content-based top-k: no geometry, just similarity */
+        const dim = 8;
+        const vecs = [];
+        for (let t = 0; t < N; t++) vecs.push(contentVector(t, dim, seed));
+        const q = vecs[i];
+        const scored = [];
+        for (let j = 0; j <= hi; j++) {
+          if (j === i) continue;
+          let dot = 0;
+          for (let d = 0; d < dim; d++) dot += q[d] * vecs[j][d];
+          scored.push([dot, j]);
+        }
+        scored.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+        for (let t = 0; t < spec.select && t < scored.length; t++) add(scored[t][1]);
       }
     }
     return mask;

@@ -145,7 +145,8 @@
       tagClass === 'mint' ? '#7ee7c7'
         : tagClass === 'amber' ? '#ffb86b'
           : tagClass === 'violet' ? '#a78bfa'
-            : '#8b98ad';
+            : tagClass === 'rose' ? '#f472b6'
+              : '#8b98ad';
 
     for (const r of rows) {
       const x = xAt(r.cost), y = yAt(r.avg);

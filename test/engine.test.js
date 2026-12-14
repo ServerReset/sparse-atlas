@@ -129,6 +129,36 @@
     eq(stats.length, 8);
   });
 
+  test('content selection is exact, deterministic and causal', () => {
+    const N = 32;
+    const a = E.buildMask(N, { select: 4 }, { causal: true });
+    const b = E.buildMask(N, { select: 4 }, { causal: true });
+    eq(rowCount(a, 10), 5, 'self + 4 selected');
+    eq(rowCount(a, 2), 3, 'self + 2 (only 2 keys available)');
+    for (let i = 0; i < N; i++) {
+      eq(rowCount(b, i), rowCount(a, i), 'row ' + i + ' deterministic');
+      for (let j = 0; j < N; j++) eq(E.getBit(b, i, j), E.getBit(a, i, j), 'bit ' + i + '->' + j);
+    }
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) ok(!E.getBit(a, i, j), 'causal leak ' + i + '->' + j);
+    }
+  });
+
+  test('content selection ignores geometry', () => {
+    const N = 64;
+    const m = E.buildMask(N, { select: 3 }, {});
+    let far = 0;
+    let total = 0;
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        if (i === j || !E.getBit(m, i, j)) continue;
+        total++;
+        if (Math.abs(i - j) > 1) far++;
+      }
+    }
+    ok(total > 0 && far / total > 0.9, 'expected mostly non-adjacent, got ' + far + '/' + total);
+  });
+
   test('cost fraction of a dense mask is 1', () => {
     const N = 64;
     eq(E.costFraction(E.buildMask(N, { all: true }, {}), N, false), 1);

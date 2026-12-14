@@ -11,7 +11,7 @@
   const SAMPLE =
     'Attention is a matrix, and most of it is empty. A token does not need to look at every other token - it needs to look at the right ones. A window sees its neighbours. A stride sees across the room. A global token sees everything at once, and everything sees it back. Stack a few layers and the picture changes: what one layer could not reach, two layers can, because information hops. That is the quiet trick of sparse attention - you spend a fraction of the compute, and reach does the rest.';
 
-  const DEFAULTS = { N: 128, L: 6, causal: true, w: 4, s: 8, b: 0, g: 2, k: 4, dilation: false, compare: '' };
+  const DEFAULTS = { N: 128, L: 6, causal: true, w: 4, s: 8, b: 0, g: 2, k: 4, cs: 0, dilation: false, compare: '' };
 
   const state = {
     ...DEFAULTS,
@@ -64,6 +64,7 @@
     if (state.b > 0) s.block = state.b;
     if (state.g > 0) s.globals = state.g;
     if (state.k > 0) s.random = state.k;
+    if (state.cs > 0) s.select = state.cs;
     if (state.dilation) s.dilation = true;
     return s;
   }
@@ -396,6 +397,7 @@
     p.set('b', state.b);
     p.set('g', state.g);
     p.set('k', state.k);
+    p.set('cs', state.cs);
     if (!state.causal) p.set('causal', '0');
     if (state.dilation) p.set('dilation', '1');
     if (state.compare) p.set('cmp', state.compare);
@@ -420,6 +422,7 @@
     if (p.has('b')) state.b = clamp(num('b', 0), 0, 16);
     if (p.has('g')) state.g = clamp(num('g', 2), 0, 8);
     if (p.has('k')) state.k = clamp(num('k', 4), 0, 16);
+    if (p.has('cs')) state.cs = clamp(num('cs', 0), 0, 16);
     if (p.get('dilation') === '1') state.dilation = true;
     if (p.has('cmp') && COMPARE_SPECS[p.get('cmp')]) state.compare = p.get('cmp');
     if (p.has('sel')) state.selected = clamp(num('sel', 0), 0, 255);
@@ -429,7 +432,7 @@
    *  controls
    * ---------------------------------------------------------------- */
 
-  const RANGES = ['N', 'L', 'w', 's', 'b', 'g', 'k'];
+  const RANGES = ['N', 'L', 'w', 's', 'b', 'g', 'k', 'cs'];
 
   function syncControls() {
     for (const key of RANGES) {

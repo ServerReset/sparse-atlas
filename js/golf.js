@@ -18,6 +18,7 @@
     { N: 64, L: 3 },
     { N: 128, L: 4 },
     { N: 128, L: 2 },
+    { N: 64, L: 3, allowed: ['s', 'b', 'k'], note: 'no window on this one - stride, block and random only' },
   ];
 
   const BEST_KEY = 'sparse-atlas-golf';
@@ -74,14 +75,13 @@
   function startParSearch(holeIdx) {
     if (pars[holeIdx] !== undefined) { renderPar(); return; }
     const { N, L } = HOLES[holeIdx];
+    const allowed = HOLES[holeIdx].allowed || ['w', 's', 'b', 'k'];
+    const ws = allowed.includes('w') ? [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16] : [0];
+    const ss = allowed.includes('s') ? [0, 4, 8, 16, 32] : [0];
+    const bs = allowed.includes('b') ? [0, 8, 16] : [0];
+    const ks = allowed.includes('k') ? [0, 2, 4, 8, 16] : [0];
     const combos = [];
-    for (let w = 0; w <= 16; w++) {
-      for (const s of [0, 4, 8, 16, 32]) {
-        for (const b of [0, 8, 16]) {
-          for (const k of [0, 2, 4, 8]) combos.push({ w, s, b, k });
-        }
-      }
-    }
+    for (const w of ws) for (const s of ss) for (const b of bs) for (const k of ks) combos.push({ w, s, b, k });
     let idx = 0;
     let best = null;
     pars[holeIdx] = null; // searching marker
@@ -196,10 +196,28 @@
       btn.type = 'button';
       btn.className = 'hole-chip' + (i === state.hole ? ' active' : '') + (bests[i] != null ? ' done' : '');
       btn.textContent = String(i + 1);
-      btn.title = `N=${h.N}, L=${h.L}`;
-      btn.addEventListener('click', () => { state.hole = i; renderHoleChips(); rebuild(); });
+      btn.title = `N=${h.N}, L=${h.L}` + (h.allowed ? ' - ' + h.allowed.map((k) => ({ w: 'window', s: 'stride', b: 'block', k: 'random' }[k])).join(', ') + ' only' : '');
+      btn.addEventListener('click', () => {
+        state.hole = i;
+        const allowed = HOLES[i].allowed || ['w', 's', 'b', 'k'];
+        for (const key of ['w', 's', 'b', 'k']) if (!allowed.includes(key)) state[key] = 0;
+        syncControls();
+        updateHoleControls();
+        renderHoleChips();
+        rebuild();
+      });
       host.appendChild(btn);
     });
+  }
+
+  function updateHoleControls() {
+    const allowed = hole().allowed || ['w', 's', 'b', 'k'];
+    for (const key of ['w', 's', 'b', 'k']) {
+      const el = $(key);
+      el.disabled = !allowed.includes(key);
+      el.title = allowed.includes(key) ? '' : 'not allowed on this hole';
+    }
+    $('holeNote').textContent = hole().note || '';
   }
 
   /* ---------------------------------------------------------------- *
@@ -263,8 +281,9 @@
       rebuild();
     });
     renderHoleChips();
+    updateHoleControls();
     rebuild();
-    window.addEventListener('hashchange', () => { loadURL(); syncControls(); rebuild(); });
+    window.addEventListener('hashchange', () => { loadURL(); syncControls(); updateHoleControls(); rebuild(); });
   }
 
   init();

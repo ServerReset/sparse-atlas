@@ -191,6 +191,7 @@ section { padding: 0 0 8px; }
 .tag.mint { color: var(--mint); border-color: rgba(126, 231, 199, .4); }
 .tag.amber { color: var(--amber); border-color: rgba(255, 184, 107, .4); }
 .tag.violet { color: var(--violet); border-color: rgba(167, 139, 250, .4); }
+.tag.rose { color: var(--rose); border-color: rgba(244, 114, 182, .4); }
 
 /* ---------- stats ---------- */
 

@@ -49,6 +49,11 @@
       note: 'log2(N) layers at about two edges per query reaches everything. Structure beats brute force.',
     },
     {
+      name: 'Learned Selection', tag: 'content-based', tagClass: 'rose', spec: { select: 6 }, L: 6,
+      blurb: 'Each query picks the six keys whose content vectors are closest to its own - no geometry at all.',
+      note: 'A toy of top-k attention: the vectors here are drawn, not learned, but the shape is the real one - data-dependent, clustered, non-geometric. This is what a learned mask looks like before training gives it meaning.',
+    },
+    {
       name: 'Causal Window', tag: 'local', tagClass: 'mint', spec: { local: 4 }, L: 6, causal: true,
       blurb: 'A sliding window in a decoder: each token only looks left.',
       note: 'The upper triangle is unreachable by construction. Reach becomes a story about the past, not the whole.',
