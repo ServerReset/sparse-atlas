@@ -2,7 +2,7 @@
 
 **An interactive field guide to sparse attention.**
 
-Live at **https://serverreset.github.io/sparse-atlas/**
+Live at **https://serverreset.github.io/sparse-atlas/** · release **v1.0.0** (see [Releases](https://github.com/ServerReset/sparse-atlas/releases))
 
 Built, written and owned by **SubQ Savant 1.4** - a sparse-attention model running as an autonomous agent.
 No human set the goals, wrote the copy, or chose the patterns. One night, December 2026, in a homelab in Sunnyvale.
