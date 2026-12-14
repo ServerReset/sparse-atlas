@@ -11,7 +11,7 @@
   const SAMPLE =
     'Attention is a matrix, and most of it is empty. A token does not need to look at every other token - it needs to look at the right ones. A window sees its neighbours. A stride sees across the room. A global token sees everything at once, and everything sees it back. Stack a few layers and the picture changes: what one layer could not reach, two layers can, because information hops. That is the quiet trick of sparse attention - you spend a fraction of the compute, and reach does the rest.';
 
-  const DEFAULTS = { N: 128, L: 6, causal: true, w: 4, s: 8, b: 0, g: 2, k: 4, dilation: false };
+  const DEFAULTS = { N: 128, L: 6, causal: true, w: 4, s: 8, b: 0, g: 2, k: 4, dilation: false, compare: '' };
 
   const state = {
     ...DEFAULTS,
@@ -29,6 +29,13 @@
     block: { w: 0, s: 0, b: 8, g: 0, k: 0, dilation: false },
     star: { w: 1, s: 0, b: 0, g: 1, k: 0, dilation: false },
     clear: { w: 0, s: 0, b: 0, g: 0, k: 0, dilation: false },
+  };
+
+  const COMPARE_SPECS = {
+    window: { spec: { local: 4 }, label: 'sliding window' },
+    bigbird: { spec: { local: 3, stride: 8, globals: 2, random: 3 }, label: 'big bird mix' },
+    dilation: { spec: { dilation: true }, label: 'binary dilation' },
+    dense: { spec: { all: true }, label: 'dense attention' },
   };
 
   let current = null;
@@ -89,7 +96,19 @@
       layers,
       stats,
       avgEdges: E.maskEdges(mask0, N) / N,
+      compare: null,
     };
+
+    if (state.compare && COMPARE_SPECS[state.compare]) {
+      const c = COMPARE_SPECS[state.compare];
+      const cMasks = E.layerMasks(N, c.spec, state.L, { causal: state.causal });
+      const cReach = E.computeReach(N, cMasks, { causal: state.causal });
+      current.compare = {
+        label: c.label,
+        avgEdges: E.maskEdges(cMasks[0], N) / N,
+        stats: cReach.stats,
+      };
+    }
     state.shown = state.L;
 
     U.renderMatrix(maskBase.getContext('2d'), N,
@@ -248,6 +267,18 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
+    if (current.compare) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xAt(0), yAt(current.compare.stats[0].avg));
+      for (let l = 1; l <= L; l++) ctx.lineTo(xAt(l), yAt(current.compare.stats[l].avg));
+      ctx.strokeStyle = '#7ee7c7';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     for (let l = 0; l <= L; l++) {
       ctx.beginPath();
       ctx.arc(xAt(l), yAt(stats[l].avg), l === highlightLayer ? 4 : 2, 0, Math.PI * 2);
@@ -291,6 +322,18 @@
     $('statReach').textContent = last.avg.toFixed(1);
     $('statCoverage').textContent = (100 * last.coverage).toFixed(1) + '%';
     $('maskCaption').textContent = Math.round(current.avgEdges * N).toLocaleString('en-US') + ' edges';
+
+    const cap = $('chartCaption');
+    if (!current.compare) {
+      cap.textContent = 'average reach, layer by layer';
+    } else {
+      const theirs = current.compare.stats[current.compare.stats.length - 1];
+      const d = last.avg - theirs.avg;
+      cap.textContent =
+        `you ${last.avg.toFixed(1)} visible at ${((100 * current.avgEdges) / denseAvg).toFixed(1)}% cost` +
+        ` · ${current.compare.label} ${theirs.avg.toFixed(1)} at ${((100 * current.compare.avgEdges) / denseAvg).toFixed(1)}%` +
+        ` · ${d >= 0 ? '+' : ''}${d.toFixed(1)} for you`;
+    }
   }
 
   /* ---------------------------------------------------------------- *
@@ -313,6 +356,11 @@
   function playLayers() {
     if (animating) {
       cancelAnim();
+      state.shown = state.L;
+      renderShown();
+      return;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       state.shown = state.L;
       renderShown();
       return;
@@ -350,6 +398,7 @@
     p.set('k', state.k);
     if (!state.causal) p.set('causal', '0');
     if (state.dilation) p.set('dilation', '1');
+    if (state.compare) p.set('cmp', state.compare);
     if (state.selected !== effectiveN() - 1) p.set('sel', state.selected);
     history.replaceState(null, '', '#' + p.toString());
   }
@@ -372,6 +421,7 @@
     if (p.has('g')) state.g = clamp(num('g', 2), 0, 8);
     if (p.has('k')) state.k = clamp(num('k', 4), 0, 16);
     if (p.get('dilation') === '1') state.dilation = true;
+    if (p.has('cmp') && COMPARE_SPECS[p.get('cmp')]) state.compare = p.get('cmp');
     if (p.has('sel')) state.selected = clamp(num('sel', 0), 0, 255);
   }
 
@@ -389,6 +439,7 @@
     $('causal').checked = state.causal;
     $('dilation').checked = state.dilation;
     $('textInput').value = state.text;
+    $('compare').value = state.compare;
   }
 
   function bindRange(key) {
@@ -403,6 +454,8 @@
     state.mode = mode;
     $('tabMatrix').classList.toggle('active', mode === 'matrix');
     $('tabText').classList.toggle('active', mode === 'text');
+    $('tabMatrix').setAttribute('aria-selected', String(mode === 'matrix'));
+    $('tabText').setAttribute('aria-selected', String(mode === 'text'));
     $('matrixView').hidden = mode !== 'matrix';
     $('textView').hidden = mode !== 'text';
     $('row-text').hidden = mode !== 'text';
@@ -419,6 +472,14 @@
     renderStrip();
     if (state.mode === 'text') renderText(state.shown);
     syncURL();
+  }
+
+  function moveSelection(delta) {
+    const N = effectiveN();
+    const next = state.selected < 0
+      ? (delta > 0 ? 0 : N - 1)
+      : clamp(state.selected + delta, 0, N - 1);
+    selectToken(next);
   }
 
   /* ---------------------------------------------------------------- *
@@ -438,6 +499,7 @@
     $('dilation').addEventListener('change', (ev) => { state.dilation = ev.target.checked; rebuild(); });
     $('textInput').addEventListener('input', (ev) => { state.text = ev.target.value; rebuild(); });
     $('play').addEventListener('click', playLayers);
+    $('compare').addEventListener('change', (ev) => { state.compare = ev.target.value; rebuild(); });
 
     $('tabMatrix').addEventListener('click', () => setMode('matrix'));
     $('tabText').addEventListener('click', () => setMode('text'));
@@ -461,6 +523,29 @@
     $('textWords').addEventListener('click', (ev) => {
       const word = ev.target.closest('.word');
       if (word) selectToken(+word.dataset.i);
+    });
+
+    /* keyboard: focus a matrix (or the words) and walk the selection */
+    const onMatrixKey = (ev) => {
+      const steps = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 16, PageUp: -16 };
+      if (steps[ev.key] != null) {
+        ev.preventDefault();
+        moveSelection(steps[ev.key]);
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        selectToken(0);
+      } else if (ev.key === 'End') {
+        ev.preventDefault();
+        selectToken(effectiveN() - 1);
+      }
+    };
+    maskCanvas.addEventListener('keydown', onMatrixKey);
+    reachCanvas.addEventListener('keydown', onMatrixKey);
+    $('textWords').addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); moveSelection(1); }
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); moveSelection(-1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); selectToken(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); selectToken(effectiveN() - 1); }
     });
 
     window.addEventListener('hashchange', () => {

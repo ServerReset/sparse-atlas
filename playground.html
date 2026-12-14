@@ -102,14 +102,25 @@
       </div>
     </div>
 
-    <p class="hint">Components compose - mix freely. Click a row (or a word) to follow one token. The URL carries the whole pattern, so you can share it.</p>
+    <div class="control">
+      <div class="control-head"><label for="compare">compare with</label></div>
+      <select id="compare">
+        <option value="">nothing - just mine</option>
+        <option value="window">sliding window (w=4)</option>
+        <option value="bigbird">big bird mix</option>
+        <option value="dilation">binary dilation</option>
+        <option value="dense">dense attention</option>
+      </select>
+    </div>
+
+    <p class="hint">Components compose - mix freely. Click a row (or a word) to follow one token, or focus a matrix and use the arrow keys. The URL carries the whole pattern, so you can share it.</p>
   </aside>
 
   <section class="panel">
     <div class="spread" style="margin-bottom: 14px">
-      <div class="tabs">
-        <button class="tab active" id="tabMatrix" type="button">matrix</button>
-        <button class="tab" id="tabText" type="button">text</button>
+      <div class="tabs" role="tablist" aria-label="view">
+        <button class="tab active" id="tabMatrix" type="button" role="tab" aria-selected="true" aria-controls="matrixView">matrix</button>
+        <button class="tab" id="tabText" type="button" role="tab" aria-selected="false" aria-controls="textView">text</button>
       </div>
       <button id="play" class="btn" type="button">play layers</button>
     </div>
@@ -117,24 +128,24 @@
     <div id="matrixView">
       <div class="grid grid-2">
         <figure>
-          <canvas id="maskCanvas" class="matrix-canvas interactive" width="512" height="512" aria-label="Attention mask for one layer"></canvas>
+          <canvas id="maskCanvas" class="matrix-canvas interactive" width="512" height="512" tabindex="0" aria-label="Attention mask for one layer. Click a row, or focus and use the arrow keys, to follow a token."></canvas>
           <figcaption><span class="dot mint"></span> one layer <span id="maskCaption" class="muted-right"></span></figcaption>
         </figure>
         <figure>
-          <canvas id="reachCanvas" class="matrix-canvas interactive" width="512" height="512" aria-label="Multi-hop reachability after L layers"></canvas>
+          <canvas id="reachCanvas" class="matrix-canvas interactive" width="512" height="512" tabindex="0" aria-label="Multi-hop reachability after L layers. Click a row, or focus and use the arrow keys, to follow a token."></canvas>
           <figcaption><span class="dot amber"></span> reach after <span id="reachLayerLabel">6</span> layers</figcaption>
         </figure>
       </div>
     </div>
 
     <div id="textView" hidden>
-      <div id="textWords" class="text-words"></div>
+      <div id="textWords" class="text-words" tabindex="0" aria-label="Words. Click a word, or use the left and right arrow keys, to follow one."></div>
       <div class="row" style="margin-top: 12px; font: 12px var(--mono); color: var(--muted)">
         <span><span class="dot amber"></span> can influence it</span>
         <span><span class="dot violet"></span> it can influence</span>
         <span><span class="dot mint"></span> the word itself</span>
       </div>
-      <p id="textCaption" class="hint" style="margin: 8px 0 0"></p>
+      <p id="textCaption" class="hint" aria-live="polite" style="margin: 8px 0 0"></p>
     </div>
 
     <div class="stats" style="margin-top: 18px">
@@ -146,12 +157,12 @@
 
     <figure style="margin-top: 16px">
       <canvas id="chartCanvas" class="plot-canvas" width="512" height="120"></canvas>
-      <figcaption>average reach, layer by layer</figcaption>
+      <figcaption id="chartCaption" aria-live="polite">average reach, layer by layer</figcaption>
     </figure>
 
     <figure style="margin-top: 14px">
       <canvas id="stripCanvas" class="plot-canvas" width="512" height="12"></canvas>
-      <figcaption id="stripCaption">click a row to follow a token</figcaption>
+      <figcaption id="stripCaption" aria-live="polite">click a row to follow a token</figcaption>
     </figure>
   </section>
 

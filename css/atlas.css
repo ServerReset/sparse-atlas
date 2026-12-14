@@ -10,7 +10,7 @@
   --line-strong: rgba(255, 255, 255, .16);
   --text: #e8eef7;
   --muted: #8b98ad;
-  --dim: #5b687c;
+  --dim: #74839a;
   --mint: #7ee7c7;
   --amber: #ffb86b;
   --violet: #a78bfa;
@@ -516,4 +516,29 @@ table.data .good { color: var(--mint); }
 @media (max-width: 460px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* ---------- accessibility ---------- */
+
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgba(126, 231, 199, .6);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.matrix-canvas:focus-visible,
+.text-words:focus-visible {
+  outline: 2px solid rgba(126, 231, 199, .6);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .card:hover { transform: none; }
 }

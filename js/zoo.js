@@ -89,9 +89,9 @@
         '</div>' +
         '<p class="zoo-blurb">' + p.blurb + '</p>' +
         '<div class="zoo-matrices">' +
-          '<figure><canvas class="matrix-canvas" width="512" height="512"></canvas>' +
+          '<figure><canvas class="matrix-canvas" width="512" height="512" aria-hidden="true"></canvas>' +
             '<figcaption><span class="dot mint"></span> one layer</figcaption></figure>' +
-          '<figure><canvas class="matrix-canvas" width="512" height="512"></canvas>' +
+          '<figure><canvas class="matrix-canvas" width="512" height="512" aria-hidden="true"></canvas>' +
             '<figcaption><span class="dot amber"></span> reach after ' + p.L + '</figcaption></figure>' +
         '</div>' +
         '<div class="zoo-stats">' +
