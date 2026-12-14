@@ -11,7 +11,7 @@
   const SAMPLE =
     'Attention is a matrix, and most of it is empty. A token does not need to look at every other token - it needs to look at the right ones. A window sees its neighbours. A stride sees across the room. A global token sees everything at once, and everything sees it back. Stack a few layers and the picture changes: what one layer could not reach, two layers can, because information hops. That is the quiet trick of sparse attention - you spend a fraction of the compute, and reach does the rest.';
 
-  const DEFAULTS = { N: 128, L: 6, causal: true, w: 4, s: 8, b: 0, g: 2, k: 4, cs: 0, dilation: false, compare: '' };
+  const DEFAULTS = { N: 128, L: 6, causal: true, w: 4, s: 8, b: 0, g: 2, k: 4, cs: 0, dilation: false, compare: '', rightView: 'reach' };
 
   const state = {
     ...DEFAULTS,
@@ -103,6 +103,7 @@
       stats,
       avgEdges: E.maskEdges(mask0, N) / N,
       compare: null,
+      hops: null,
     };
 
     if (state.compare && COMPARE_SPECS[state.compare]) {
@@ -129,6 +130,7 @@
     if (state.mode === 'text') renderText(state.L);
     updateStats();
     $('reachLayerLabel').textContent = String(state.L);
+    updateReachTitle();
     syncURL();
   }
 
@@ -136,12 +138,63 @@
    *  matrices
    * ---------------------------------------------------------------- */
 
-  function renderReach(layer) {
-    const R = current.layers[clamp(layer, 0, current.layers.length - 1)];
+  /* how many layers each pair needs: diff consecutive closures */
+  function computeHops() {
     const N = current.N;
+    const hops = new Uint8Array(N * N).fill(255);
+    for (let i = 0; i < N; i++) hops[i * N + i] = 0;
+    for (let l = 1; l < current.layers.length; l++) {
+      const R = current.layers[l];
+      const P = current.layers[l - 1];
+      for (let i = 0; i < N; i++) {
+        for (let w = 0; w < R[i].length; w++) {
+          let bits = R[i][w] & ~P[i][w];
+          while (bits) {
+            const low = bits & -bits;
+            const j = w * 32 + (31 - Math.clz32(low));
+            hops[i * N + j] = l;
+            bits ^= low;
+          }
+        }
+      }
+    }
+    return hops;
+  }
+
+  function hopColor(d, L) {
+    if (d === 0) return [139, 152, 173];
+    const t = clamp((d - 1) / Math.max(1, L - 1), 0, 1);
+    if (t < 0.5) {
+      const u = t / 0.5;
+      return [U.lerp(126, 167, u), U.lerp(231, 139, u), U.lerp(199, 250, u)];
+    }
+    const u = (t - 0.5) / 0.5;
+    return [U.lerp(167, 255, u), U.lerp(139, 184, u), U.lerp(250, 107, u)];
+  }
+
+  function renderReach(layer) {
+    const idx = clamp(layer, 0, current.layers.length - 1);
+    const N = current.N;
+
+    if (state.rightView === 'hops') {
+      if (!current.hops) current.hops = computeHops();
+      const hops = current.hops;
+      U.renderMatrix(reachBase.getContext('2d'), N,
+        (i, j) => hops[i * N + j] <= idx,
+        (i, j) => hopColor(hops[i * N + j], state.L));
+      return;
+    }
+
+    const R = current.layers[idx];
     U.renderMatrix(reachBase.getContext('2d'), N,
       (i, j) => bit(R, i, j),
       (i, j) => (i === j ? [126, 231, 199] : [255, 184, 107]));
+  }
+
+  function updateReachTitle() {
+    const hops = state.rightView === 'hops';
+    $('reachTitle').textContent = hops ? 'hops' : 'reach';
+    $('reachLegend').textContent = hops ? 'mint = 1 hop · amber = L' : '';
   }
 
   function paintWithSelection(ctx, base) {
@@ -419,6 +472,7 @@
     if (!state.causal) p.set('causal', '0');
     if (state.dilation) p.set('dilation', '1');
     if (state.compare) p.set('cmp', state.compare);
+    if (state.rightView === 'hops') p.set('rv', 'hops');
     if (state.selected !== effectiveN() - 1) p.set('sel', state.selected);
     history.replaceState(null, '', '#' + p.toString());
   }
@@ -443,6 +497,7 @@
     if (p.has('cs')) state.cs = clamp(num('cs', 0), 0, 16);
     if (p.get('dilation') === '1') state.dilation = true;
     if (p.has('cmp') && COMPARE_SPECS[p.get('cmp')]) state.compare = p.get('cmp');
+    if (p.get('rv') === 'hops') state.rightView = 'hops';
     if (p.has('sel')) state.selected = clamp(num('sel', 0), 0, 255);
   }
 
@@ -461,6 +516,7 @@
     $('dilation').checked = state.dilation;
     $('textInput').value = state.text;
     $('compare').value = state.compare;
+    $('rightView').value = state.rightView;
   }
 
   function bindRange(key) {
@@ -667,6 +723,7 @@
     $('textInput').addEventListener('input', (ev) => { state.text = ev.target.value; rebuild(); });
     $('play').addEventListener('click', playLayers);
     $('compare').addEventListener('change', (ev) => { state.compare = ev.target.value; rebuild(); });
+    $('rightView').addEventListener('change', (ev) => { state.rightView = ev.target.value; rebuild(); });
 
     $('paint').addEventListener('change', (ev) => {
       state.paint = ev.target.checked;

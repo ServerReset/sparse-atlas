@@ -67,6 +67,14 @@
 
     <label class="check"><input type="checkbox" id="causal" checked> causal - each token only looks left</label>
 
+    <div class="control">
+      <div class="control-head"><label for="rightView">right matrix</label></div>
+      <select id="rightView">
+        <option value="reach">reach - can it see it</option>
+        <option value="hops">hop distance - how many layers</option>
+      </select>
+    </div>
+
     <hr class="hairline" style="margin: 2px 0">
 
     <div class="control">
@@ -156,7 +164,7 @@
         </figure>
         <figure>
           <canvas id="reachCanvas" class="matrix-canvas interactive" width="512" height="512" tabindex="0" aria-label="Multi-hop reachability after L layers. Click a row, or focus and use the arrow keys, to follow a token."></canvas>
-          <figcaption><span class="dot amber"></span> reach after <span id="reachLayerLabel">6</span> layers</figcaption>
+          <figcaption><span class="dot amber"></span> <span id="reachTitle">reach</span> after <span id="reachLayerLabel">6</span> layers <span id="reachLegend" class="muted-right"></span></figcaption>
         </figure>
       </div>
     </div>
