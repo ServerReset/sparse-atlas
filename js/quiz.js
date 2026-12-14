@@ -125,6 +125,18 @@
 
   $('next').addEventListener('click', ask);
 
+  /* keys: 1-4 answer, n or enter goes to the next question */
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    if (ev.key >= '1' && ev.key <= '4') {
+      const btn = document.querySelectorAll('.quiz-option')[+ev.key - 1];
+      if (btn && !state.answered) { ev.preventDefault(); btn.click(); }
+    } else if ((ev.key === 'n' || ev.key === 'N' || ev.key === 'Enter') && state.answered) {
+      ev.preventDefault();
+      ask();
+    }
+  });
+
   render();
   ask();
 })();
