@@ -694,6 +694,7 @@
     $('compare').disabled = on;
     $('tabText').disabled = on;
     $('paintActions').hidden = !on;
+    $('dice').disabled = on;
     document.querySelectorAll('.chip[data-preset]').forEach((ch) => { ch.disabled = on; });
   }
 
@@ -745,6 +746,20 @@
     $('paintReset').addEventListener('click', () => { startPainting(); rebuild(); });
     document.querySelectorAll('[data-recipe]').forEach((btn) => {
       btn.addEventListener('click', () => applyRecipe(btn.dataset.recipe));
+    });
+
+    $('dice').addEventListener('click', () => {
+      if (state.paint) return;
+      const r = (lo, hi, step) => lo + step * Math.floor(Math.random() * ((hi - lo) / step + 1));
+      state.w = r(0, 8, 1);
+      state.s = r(0, 16, 4);
+      state.b = Math.random() < 0.25 ? r(4, 16, 4) : 0;
+      state.g = r(0, 3, 1);
+      state.k = r(0, 6, 1);
+      state.cs = Math.random() < 0.25 ? r(2, 8, 1) : 0;
+      state.dilation = Math.random() < 0.2;
+      syncControls();
+      rebuild();
     });
 
     $('tabMatrix').addEventListener('click', () => setMode('matrix'));
