@@ -57,7 +57,7 @@
 
     <p class="lead">Notation. For a pattern, <code>A(i)</code> is the set of keys query <code>i</code> attends to. Reach after <code>l</code> layers is <code>R(l, i)</code>: the set of <code>j</code> with a path of at most <code>l</code> edges ending at <code>i</code>. Then <code>R(0, i) = {i}</code> and <code>R(l+1, i) = R(l, i) &cup; &bigcup;<sub>j&isin;A(i)</sub> R(l, j)</code>. Everything below is that one recursion, applied.</p>
 
-    <h2>1. The window identity</h2>
+    <h2 id="window">1. The window identity</h2>
 
     <p><strong>Claim.</strong> With a causal window of width <code>w</code> - <code>A(i) = {max(0, i-w+1), ..., i}</code> - after <code>L</code> layers, <code>R(L, i) = [max(0, i - L(w-1)), i]</code>, so <code>|R(L, i)| = min(L(w-1) + 1, i+1)</code>.</p>
 
@@ -65,7 +65,7 @@
 
     <p class="hint" style="margin-top:-8px">checked by <em>causal window grows linearly: L*(w-1)+1</em> in <code>test/engine.test.js</code>.</p>
 
-    <h2>2. The doubling schedule</h2>
+    <h2 id="doubling">2. The doubling schedule</h2>
 
     <p><strong>Claim.</strong> With dilation layers <code>d<sub>t</sub> = 2<sup>t</sup></code> for <code>t = 0, ..., L-1</code> and causal attention, <code>R(L, i) = [max(0, i - (2<sup>L</sup> - 1)), i]</code> exactly.</p>
 
@@ -73,7 +73,7 @@
 
     <p>So <code>ceil(log2(N))</code> layers reach the entire past, for two edges per query. The exponential growth of the interval is the whole trick: structure across layers beats structure within one.</p>
 
-    <h2>3. Hubs in two worlds</h2>
+    <h2 id="hubs">3. Hubs in two worlds</h2>
 
     <p><strong>Claim.</strong> With one hub <code>h</code> in bidirectional attention, every pair is at most two hops apart. In causal attention, the hub is a sink: <code>R(L, h) &sube; [0, h]</code> for every <code>L</code>, while every <code>i &ge; h</code> reaches <code>[0, h]</code> in two layers.</p>
 
@@ -81,13 +81,13 @@
 
     <p>The same mask means <em>broadcast</em> in an encoder and <em>memory</em> in a decoder. That asymmetry is not a detail of implementation; it is a theorem about directed graphs.</p>
 
-    <h2>4. Hierarchy in two hops</h2>
+    <h2 id="hierarchy">4. Hierarchy in two hops</h2>
 
     <p><strong>Claim.</strong> Let blocks have size <code>b</code>, and let the summaries <code>S = {0, b, 2b, ...}</code> be the first token of each block, with <code>A(i)</code> containing <code>i</code>'s block and every summary. Then <code>R(2, i)</code> is everything.</p>
 
     <p><em>Proof.</em> Every summary attends to every summary (they are all in <code>S</code>, and <code>A(s) &supe; S</code>), so <code>R(1, s) &supe; S &cup; block(s)</code>. For any <code>i</code>: <code>R(1, i) &supe; S &cup; block(i)</code>, hence <code>R(2, i) &supe; &bigcup;<sub>s&isin;S</sub> R(1, s) &supe; &bigcup;<sub>s&isin;S</sub> block(s)</code> - every block, since each block contains exactly one summary. &#8718;</p>
 
-    <h2>5. One layer of the union butterfly</h2>
+    <h2 id="butterfly">5. One layer of the union butterfly</h2>
 
     <p><strong>Claim.</strong> If one mask contains <code>i &plusmn; 2<sup>t</sup></code> for every <code>t</code>, then with causal attention <code>R(1, i) = [max(0, i-N+1), i]</code> - a single layer reaches the whole past.</p>
 
@@ -95,7 +95,7 @@
 
     <p>The butterfly is not magic because it is a butterfly. It is magic because one mask may contain every distance at once - the layer is a union, not a choice. Most of the patterns in the zoo are one distance bank; this one is all of them, and it pays for all of them.</p>
 
-    <h2>6. The price of a hub</h2>
+    <h2 id="price">6. The price of a hub</h2>
 
     <p><strong>Claim.</strong> A bidirectional star with one hub has exactly <code>N + 2(N-1)</code> edges: average <code>3 - 2/N</code> per query.</p>
 

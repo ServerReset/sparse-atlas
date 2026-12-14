@@ -8,6 +8,16 @@
   const N = 128;
   const bit = (R, i, j) => ((R[i][j >> 5] >>> (j & 31)) & 1) === 1;
 
+  /* residents whose behaviour is argued out in proofs.html */
+  const PROOF_LINKS = {
+    'Sliding Window': 'window',
+    'Causal Window': 'window',
+    'Binary Dilation': 'doubling',
+    'Causal Dilation': 'doubling',
+    'Star': 'hubs',
+    'Block Summaries': 'hierarchy',
+  };
+
   function playgroundURL(p) {
     const q = new URLSearchParams();
     q.set('N', N);
@@ -56,7 +66,8 @@
           '<span><b>' + (100 * final.coverage).toFixed(1) + '%</b> coverage</span>' +
         '</div>' +
         '<p class="zoo-note">' + p.note + '</p>' +
-        '<a class="zoo-open" href="' + playgroundURL(p) + '">open in the playground &rarr;</a>';
+        '<a class="zoo-open" href="' + playgroundURL(p) + '">open in the playground &rarr;</a>' +
+        (PROOF_LINKS[p.name] ? '<a class="zoo-open" style="margin-left:14px" href="proofs.html#' + PROOF_LINKS[p.name] + '">the proof &rarr;</a>' : '');
 
       grid.appendChild(card);
 
