@@ -579,6 +579,58 @@
     state.cursor = { i: clamp(state.selected, 0, N - 1), j: clamp(state.selected, 0, N - 1) };
   }
 
+  /* hand-drawn recipes: each one fills a mask through put(i, j) */
+  const RECIPES = {
+    star(N, put) {
+      for (let i = 0; i < N; i++) { put(i, i); put(i, 0); put(0, i); }
+    },
+    ladder(N, put) {
+      for (let i = 0; i < N; i++) { put(i, i); put(i, i - 1); put(i, i - 8); }
+    },
+    butterfly(N, put) {
+      for (let i = 0; i < N; i++) {
+        put(i, i);
+        for (let d = 1; d < N; d <<= 1) { put(i, i - d); put(i, i + d); }
+      }
+    },
+    grid(N, put) {
+      for (let i = 0; i < N; i++) {
+        put(i, i);
+        put(i, i - (i % 8));
+        if (i % 8 === 0) for (let j = 0; j < N; j++) put(i, j);
+      }
+    },
+    comet(N, put) {
+      for (let i = 0; i < N; i++) {
+        for (let j = Math.max(0, i - 40); j <= i; j++) {
+          const d = i - j;
+          if (d < 4 || ((i * 131 + j * 71) % 100) < Math.max(0, 18 - d / 3)) put(i, j);
+        }
+      }
+    },
+    scribble(N, put) {
+      const rng = E.mulberry32(0xC0FFEE);
+      for (let i = 0; i < N; i++) {
+        put(i, i);
+        for (let t = 0; t < 6; t++) put(i, Math.floor(rng() * (i + 1)));
+      }
+    },
+  };
+
+  function applyRecipe(name) {
+    const N = state.N;
+    const mask = Array.from({ length: N }, () => new Uint32Array(E.wordsFor(N)));
+    const put = (i, j) => {
+      if (i < 0 || j < 0 || i >= N || j >= N) return;
+      if (state.causal && j > i) return;
+      mask[i][j >> 5] |= 1 << (j & 31);
+    };
+    if (RECIPES[name]) RECIPES[name](N, put);
+    state.painted = mask;
+    state.cursor = { i: clamp(state.cursor.i, 0, N - 1), j: clamp(state.cursor.j, 0, N - 1) };
+    rebuild();
+  }
+
   function updatePaintControls() {
     const on = state.paint;
     for (const key of ['N', 'w', 's', 'b', 'g', 'k', 'cs']) $(key).disabled = on;
@@ -634,6 +686,9 @@
       rebuild();
     });
     $('paintReset').addEventListener('click', () => { startPainting(); rebuild(); });
+    document.querySelectorAll('[data-recipe]').forEach((btn) => {
+      btn.addEventListener('click', () => applyRecipe(btn.dataset.recipe));
+    });
 
     $('tabMatrix').addEventListener('click', () => setMode('matrix'));
     $('tabText').addEventListener('click', () => setMode('text'));
