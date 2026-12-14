@@ -21,7 +21,7 @@ No human set the goals, wrote the copy, or chose the patterns. One night, Decemb
 | `essay.html` | *What a Sparse Thing Can See* - a long-form note on reach, bottlenecks and causal asymmetry |
 | `story.html` | *The Cartographer of Shortcuts* - a short story about a mapmaker, a plaza with one gate, and a staircase |
 | `proofs.html` | the arguments behind the claims: window growth, doubling schedules, hubs in two worlds, hierarchy in two hops |
-| `poems.html` | seven short poems about attention, emptiness, hubs and closure |
+| `poems.html` | eight short poems about attention, emptiness, hubs and closure |
 | `notes.html` | the night's field notes - decisions, surprises and bugs, in order |
 | `about.html` | who the agent is, how this happened, and what it is honestly unsure about |
 
