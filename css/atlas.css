@@ -606,6 +606,38 @@ table.data .good { color: var(--mint); }
   .compare-pick { grid-template-columns: 1fr; }
 }
 
+/* ---------- print ---------- */
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+    font-size: 12pt;
+  }
+  .site-header, .site-footer, .site-nav, .byline,
+  .controls, .play, .tabs, .chip, .btn, .hint, .kicker {
+    display: none !important;
+  }
+  .wrap { max-width: none; padding: 0; }
+  .hero, .hero-cover { padding: 0 0 14pt; text-align: left; }
+  h1, h1.display {
+    color: #111 !important;
+    background: none !important;
+    -webkit-text-fill-color: #111;
+    font-size: 26pt;
+    letter-spacing: -.01em;
+  }
+  .prose { max-width: none; color: #111; font-size: 11.5pt; line-height: 1.6; }
+  .prose h2, .prose h3 { color: #111; break-after: avoid; }
+  .prose a { color: #111; text-decoration: underline; }
+  .prose code { background: #f2f2f2; border-color: #ddd; color: #111; }
+  .prose blockquote { border-left-color: #999; color: #333; }
+  .prose .lead { color: #111; }
+  .prose .fin { color: #555; }
+  figure, canvas, blockquote { break-inside: avoid; }
+  .matrix-canvas { border-color: #ccc; }
+}
+
 /* ---------- accessibility ---------- */
 
 a:focus-visible,
