@@ -104,6 +104,27 @@
     eq(rowCount(E.buildMask(N, { block: 8 }, { causal: true }), 9), 2);
   });
 
+  test('ring wraps around and never looks forward when causal', () => {
+    const N = 32;
+    const bi = E.buildMask(N, { ring: true }, {});
+    eq(rowCount(bi, 0), 3, 'self + both neighbours');
+    eq(rowCount(bi, 5), 3);
+    ok(E.getBit(bi, 0, 31) && E.getBit(bi, 31, 0), 'wrap edges exist');
+    const ca = E.buildMask(N, { ring: true }, { causal: true });
+    eq(rowCount(ca, 0), 1, 'only self at the start');
+    eq(rowCount(ca, 5), 2, 'self + left neighbour');
+    eq(rowCount(ca, 31), 3, 'the wrap edge is allowed at the end');
+  });
+
+  test('block summaries give two-hop full reach', () => {
+    const N = 128;
+    const spec = { block: 8, summary: 8 };
+    eq(rowCount(E.buildMask(N, spec, {}), 10), 8 + 16 - 1, 'block + summaries, self counted once');
+    const { stats } = E.computeReach(N, E.layerMasks(N, spec, 2, {}), {});
+    eq(stats[2].coverage, 1);
+    ok(stats[1].coverage < 0.5, 'one layer is not enough');
+  });
+
   test('non-causal window is centred', () => {
     const N = 32;
     eq(rowCount(E.buildMask(N, { local: 5 }, {}), 16), 5);

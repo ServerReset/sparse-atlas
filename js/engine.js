@@ -75,6 +75,8 @@
    *   globals  - first g tokens: they see everything, everything sees them
    *   random   - k random keys per query (deterministic per row)
    *   block    - keys inside the same block of size b
+   *   summary  - the first token of every block of size b (hierarchical)
+   *   ring     - neighbours with wraparound
    *   select   - top-k keys by content similarity (a toy of learned selection)
    *   dilation - keys i +/- 2^layer (the binary-doubling schedule)
    */
@@ -109,6 +111,15 @@
       if (spec.block) {
         const start = Math.floor(i / spec.block) * spec.block;
         range(start, start + spec.block - 1);
+      }
+      if (spec.summary) {
+        /* hierarchical: every block's first token acts as its summary */
+        for (let j = 0; j <= hi; j += spec.summary) add(j);
+      }
+      if (spec.ring) {
+        /* a ring: neighbours that wrap around the sequence */
+        add((i + 1) % N);
+        add((i - 1 + N) % N);
       }
       if (spec.globals) {
         const g = Math.min(spec.globals, N);

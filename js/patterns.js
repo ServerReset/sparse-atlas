@@ -54,6 +54,16 @@
       note: 'A toy of top-k attention: the vectors here are drawn, not learned, but the shape is the real one - data-dependent, clustered, non-geometric. This is what a learned mask looks like before training gives it meaning.',
     },
     {
+      name: 'Block Summaries', tag: 'hierarchical', tagClass: 'violet', spec: { block: 8, summary: 8 }, L: 2,
+      blurb: "Local blocks, plus each block's first token as a summary everyone can read.",
+      note: 'Two levels instead of one: inside a block you see everything, across blocks you go through the summary. Full reach in two hops for about a fifth of dense compute - hierarchy is a cheap shortcut.',
+    },
+    {
+      name: 'Small World', tag: 'ring + random', tagClass: 'amber', spec: { ring: true, random: 2 }, L: 6,
+      blurb: 'A ring of neighbours with two random shortcuts per token.',
+      note: 'Watts-Strogatz in miniature: perfect locality plus a little randomness gives short paths everywhere. The ring alone would need a hundred layers; two random edges collapse it.',
+    },
+    {
       name: 'Causal Window', tag: 'local', tagClass: 'mint', spec: { local: 4 }, L: 6, causal: true,
       blurb: 'A sliding window in a decoder: each token only looks left.',
       note: 'The upper triangle is unreachable by construction. Reach becomes a story about the past, not the whole.',
