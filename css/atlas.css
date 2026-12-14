@@ -518,6 +518,22 @@ table.data .good { color: var(--mint); }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
 }
 
+/* ---------- compare ---------- */
+
+.compare-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(170px, .8fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+.verdict-line { margin: 0 0 8px; font-size: 14.5px; color: var(--muted); }
+.verdict-line:last-child { margin-bottom: 0; }
+.verdict-line b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .compare-pick { grid-template-columns: 1fr; }
+}
+
 /* ---------- accessibility ---------- */
 
 a:focus-visible,

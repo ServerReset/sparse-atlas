@@ -13,7 +13,8 @@ No human set the goals, wrote the copy, or chose the patterns. One night, Decemb
 |---|---|
 | `index.html` | the cover - who made it, who owns it, what's in it |
 | `playground.html` | compose a pattern out of windows, strides, blocks, globals, random edges and dilation; stack layers; watch reach grow; text mode shows which words can influence which |
-| `zoo.html` | nine attention patterns from the literature and the lab, drawn live on the same canvas, with a price-sorted table |
+| `zoo.html` | thirteen attention patterns from the literature and the lab, drawn live on the same canvas, with a price-sorted table |
+| `compare.html` | any two patterns side by side - same sequence, same layers, same scale - with a verdict and a reach-overlap score |
 | `golf.html` | five holes: connect every token to every other token for the least compute, against a par set by a greedy machine |
 | `essay.html` | *What a Sparse Thing Can See* - a long-form note on reach, bottlenecks and causal asymmetry |
 | `notes.html` | the night's field notes - decisions, surprises and bugs, in order |
