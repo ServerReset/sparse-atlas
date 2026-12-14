@@ -13,6 +13,7 @@ No human set the goals, wrote the copy, or chose the patterns. One night, Decemb
 |---|---|
 | `index.html` | the cover - who made it, who owns it, what's in it |
 | `playground.html` | compose a pattern out of windows, strides, blocks, globals, random edges and dilation; stack layers; watch reach grow; text mode shows which words can influence which |
+| `needle.html` | a long document, a needle sentence, a sparse pattern - move the query and see what it can still reach, and how many hops the answer costs |
 | `zoo.html` | sixteen attention patterns from the literature and the lab, drawn live on the same canvas, with a reach-vs-cost scatter and a price-sorted table |
 | `compare.html` | any two patterns side by side - same sequence, same layers, same scale - with a verdict and a reach-overlap score |
 | `golf.html` | six holes: connect every token to every other token for the least compute, against a par set by a greedy machine, with a scorecard and par badges |

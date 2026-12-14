@@ -329,6 +329,10 @@ select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-
 .text-words .word.reach { color: var(--amber); background: rgba(255, 184, 107, .1); }
 .text-words .word.out { color: var(--violet); background: rgba(167, 139, 250, .1); }
 .text-words .word.self { color: var(--mint); background: rgba(126, 231, 199, .18); }
+.text-words .word.needle { color: var(--rose); text-decoration: underline dotted; text-underline-offset: 4px; }
+.text-words .word.visible { color: var(--amber); background: rgba(255, 184, 107, .1); }
+.text-words .word.visible.needle { color: var(--rose); }
+.text-words .word.query { color: var(--mint); background: rgba(126, 231, 199, .18); }
 
 /* ---------- matrices / canvases ---------- */
 
