@@ -748,6 +748,37 @@
       btn.addEventListener('click', () => applyRecipe(btn.dataset.recipe));
     });
 
+    /* the chart is also a control: scrub through the layers */
+    let scrubbing = false;
+    const chart = $('chartCanvas');
+    const layerFromChart = (ev) => {
+      const rect = chart.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) * chart.width) / rect.width;
+      const padL = 40;
+      const padR = 12;
+      const t = clamp((x - padL) / (chart.width - padL - padR), 0, 1);
+      return Math.round(t * state.L);
+    };
+    const scrubTo = (layer) => {
+      if (animating) cancelAnim();
+      state.shown = clamp(layer, 0, state.L);
+      renderShown();
+    };
+    chart.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      scrubbing = true;
+      try { chart.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointers */ }
+      scrubTo(layerFromChart(ev));
+    });
+    chart.addEventListener('pointermove', (ev) => { if (scrubbing) scrubTo(layerFromChart(ev)); });
+    chart.addEventListener('pointerup', () => { scrubbing = false; });
+    chart.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); scrubTo(state.shown - 1); }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); scrubTo(state.shown + 1); }
+      else if (ev.key === 'Home') { ev.preventDefault(); scrubTo(0); }
+      else if (ev.key === 'End') { ev.preventDefault(); scrubTo(state.L); }
+    });
+
     $('dice').addEventListener('click', () => {
       if (state.paint) return;
       const r = (lo, hi, step) => lo + step * Math.floor(Math.random() * ((hi - lo) / step + 1));
