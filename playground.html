@@ -95,6 +95,15 @@
     </div>
 
     <label class="check"><input type="checkbox" id="dilation"> binary dilation - distance doubles each layer</label>
+    <label class="check"><input type="checkbox" id="paint"> paint the mask yourself</label>
+
+    <div id="paintActions" hidden>
+      <div class="row" style="gap: 6px">
+        <button class="chip" type="button" id="paintEmpty">empty</button>
+        <button class="chip" type="button" id="paintReset">from sliders</button>
+      </div>
+      <p class="hint" style="margin-top: 8px">Drag on the matrix to paint it. With the matrix focused: arrow keys move the cursor, space toggles a cell. Painting is not saved in the URL.</p>
+    </div>
 
     <div class="control">
       <div class="control-head"><label>presets</label></div>

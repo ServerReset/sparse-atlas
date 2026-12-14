@@ -227,6 +227,11 @@ section { padding: 0 0 8px; }
 
 input[type="range"] { width: 100%; accent-color: var(--mint); height: 22px; cursor: pointer; }
 
+input:disabled, select:disabled, button:disabled, .chip:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
 select, input[type="text"], textarea {
   width: 100%;
   padding: 9px 11px;

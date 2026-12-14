@@ -20,6 +20,9 @@
     text: SAMPLE,
     tokens: [],
     shown: 6,
+    paint: false,
+    painted: null,
+    cursor: { i: 0, j: 0 },
   };
 
   const PRESETS = {
@@ -86,7 +89,9 @@
     const N = effectiveN();
     state.selected = clamp(state.selected, 0, N - 1);
 
-    const masks = E.layerMasks(N, spec(), state.L, { causal: state.causal });
+    const masks = state.paint && state.painted
+      ? Array.from({ length: state.L }, () => state.painted)
+      : E.layerMasks(N, spec(), state.L, { causal: state.causal });
     const { layers, stats } = E.computeReach(N, masks, { causal: state.causal });
     const mask0 = masks[0];
 
@@ -155,6 +160,18 @@
 
   function paintMask() {
     paintWithSelection(maskCtx, maskBase);
+    if (state.paint) {
+      const cell = U.SIZE / state.N;
+      const x = Math.floor(state.cursor.j * cell);
+      const y = Math.floor(state.cursor.i * cell);
+      const s = Math.max(2, Math.ceil(cell));
+      maskCtx.save();
+      maskCtx.strokeStyle = '#ffb86b';
+      maskCtx.lineWidth = 1.5;
+      maskCtx.strokeRect(x + 1, y + 1, s - 2, s - 2);
+      maskCtx.restore();
+      return;
+    }
     if (!hover) return;
     const cell = U.SIZE / current.N;
     maskCtx.save();
@@ -322,7 +339,8 @@
     $('statCost').textContent = ((100 * current.avgEdges) / denseAvg).toFixed(1) + '%';
     $('statReach').textContent = last.avg.toFixed(1);
     $('statCoverage').textContent = (100 * last.coverage).toFixed(1) + '%';
-    $('maskCaption').textContent = Math.round(current.avgEdges * N).toLocaleString('en-US') + ' edges';
+    $('maskCaption').textContent =
+      Math.round(current.avgEdges * N).toLocaleString('en-US') + ' edges' + (state.paint ? ' · painted' : '');
 
     const cap = $('chartCaption');
     if (!current.compare) {
@@ -486,6 +504,92 @@
   }
 
   /* ---------------------------------------------------------------- *
+   *  painting the mask by hand
+   * ---------------------------------------------------------------- */
+
+  let painting = false;
+  let paintValue = true;
+  let lastPaintCell = null;
+  let paintQueued = false;
+
+  function paintable(i, j) {
+    return !state.causal || j <= i;
+  }
+
+  function setCell(i, j, on) {
+    if (on) state.painted[i][j >> 5] |= 1 << (j & 31);
+    else state.painted[i][j >> 5] &= ~(1 << (j & 31));
+  }
+
+  /* every cell on the line between two pointer samples, so fast drags
+   * do not leave dotted gaps */
+  function lineCells(i0, j0, i1, j1, fn) {
+    const di = Math.abs(i1 - i0);
+    const dj = Math.abs(j1 - j0);
+    const si = i0 < i1 ? 1 : -1;
+    const sj = j0 < j1 ? 1 : -1;
+    let err = dj - di;
+    let i = i0;
+    let j = j0;
+    for (;;) {
+      fn(i, j);
+      if (i === i1 && j === j1) break;
+      const e2 = 2 * err;
+      if (e2 > -di) { err -= di; j += sj; }
+      if (e2 < dj) { err += dj; i += si; }
+    }
+  }
+
+  /* light update during a stroke: matrices only, no chart or URL churn */
+  function paintLive() {
+    if (paintQueued) return;
+    paintQueued = true;
+    requestAnimationFrame(() => {
+      paintQueued = false;
+      if (!state.paint || !state.painted) return;
+      const N = state.N;
+      const masks = Array.from({ length: state.L }, () => state.painted);
+      const { layers, stats } = E.computeReach(N, masks, { causal: state.causal });
+      current = {
+        ...current,
+        masks,
+        mask0: state.painted,
+        layers,
+        stats,
+        avgEdges: E.maskEdges(state.painted, N) / N,
+      };
+      U.renderMatrix(maskBase.getContext('2d'), N,
+        (i, j) => E.getBit(state.painted, i, j),
+        (i, j) => U.maskColor(i, j, N));
+      renderReach(state.L);
+      paintMask();
+      paintReach();
+    });
+  }
+
+  function startPainting() {
+    const N = state.N;
+    const base = E.layerMasks(N, spec(), 1, { causal: state.causal })[0];
+    state.painted = E.cloneMask(base);
+    if (state.causal) {
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) setCell(i, j, false);
+      }
+    }
+    state.cursor = { i: clamp(state.selected, 0, N - 1), j: clamp(state.selected, 0, N - 1) };
+  }
+
+  function updatePaintControls() {
+    const on = state.paint;
+    for (const key of ['N', 'w', 's', 'b', 'g', 'k', 'cs']) $(key).disabled = on;
+    $('dilation').disabled = on;
+    $('compare').disabled = on;
+    $('tabText').disabled = on;
+    $('paintActions').hidden = !on;
+    document.querySelectorAll('.chip[data-preset]').forEach((ch) => { ch.disabled = on; });
+  }
+
+  /* ---------------------------------------------------------------- *
    *  init
    * ---------------------------------------------------------------- */
 
@@ -498,11 +602,38 @@
 
     for (const key of RANGES) bindRange(key);
 
-    $('causal').addEventListener('change', (ev) => { state.causal = ev.target.checked; rebuild(); });
+    $('causal').addEventListener('change', (ev) => {
+      state.causal = ev.target.checked;
+      if (state.paint && state.painted && state.causal) {
+        for (let i = 0; i < state.N; i++) {
+          for (let j = i + 1; j < state.N; j++) setCell(i, j, false);
+        }
+      }
+      rebuild();
+    });
     $('dilation').addEventListener('change', (ev) => { state.dilation = ev.target.checked; rebuild(); });
     $('textInput').addEventListener('input', (ev) => { state.text = ev.target.value; rebuild(); });
     $('play').addEventListener('click', playLayers);
     $('compare').addEventListener('change', (ev) => { state.compare = ev.target.value; rebuild(); });
+
+    $('paint').addEventListener('change', (ev) => {
+      state.paint = ev.target.checked;
+      if (state.paint) {
+        startPainting();
+        if (state.mode !== 'matrix') setMode('matrix');
+        maskCanvas.style.touchAction = 'none';
+      } else {
+        state.painted = null;
+        maskCanvas.style.touchAction = '';
+      }
+      updatePaintControls();
+      rebuild();
+    });
+    $('paintEmpty').addEventListener('click', () => {
+      state.painted = Array.from({ length: state.N }, () => new Uint32Array(E.wordsFor(state.N)));
+      rebuild();
+    });
+    $('paintReset').addEventListener('click', () => { startPainting(); rebuild(); });
 
     $('tabMatrix').addEventListener('click', () => setMode('matrix'));
     $('tabText').addEventListener('click', () => setMode('text'));
@@ -515,13 +646,48 @@
       });
     });
 
-    maskCanvas.addEventListener('mousemove', (ev) => {
+    maskCanvas.addEventListener('pointerdown', (ev) => {
+      if (!state.paint) return;
+      ev.preventDefault();
+      try { maskCanvas.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointers */ }
+      const { i, j } = canvasCell(maskCanvas, ev);
+      if (!paintable(i, j)) return;
+      state.cursor = { i, j };
+      painting = true;
+      paintValue = !E.getBit(state.painted, i, j);
+      setCell(i, j, paintValue);
+      lastPaintCell = { i, j };
+      paintLive();
+    });
+    maskCanvas.addEventListener('pointermove', (ev) => {
+      if (state.paint) {
+        if (!painting) return;
+        const { i, j } = canvasCell(maskCanvas, ev);
+        if (lastPaintCell && lastPaintCell.i === i && lastPaintCell.j === j) return;
+        const from = lastPaintCell || { i, j };
+        lineCells(from.i, from.j, i, j, (ci, cj) => {
+          if (paintable(ci, cj)) setCell(ci, cj, paintValue);
+        });
+        lastPaintCell = { i, j };
+        paintLive();
+        return;
+      }
       hover = canvasCell(maskCanvas, ev);
       paintMask();
     });
-    maskCanvas.addEventListener('mouseleave', () => { hover = null; paintMask(); });
-    maskCanvas.addEventListener('click', (ev) => selectToken(canvasCell(maskCanvas, ev).i));
-    reachCanvas.addEventListener('click', (ev) => selectToken(canvasCell(reachCanvas, ev).i));
+    maskCanvas.addEventListener('pointerleave', () => { hover = null; paintMask(); });
+    maskCanvas.addEventListener('pointerup', () => {
+      if (!painting) return;
+      painting = false;
+      lastPaintCell = null;
+      rebuild();
+    });
+    maskCanvas.addEventListener('click', (ev) => {
+      if (!state.paint) selectToken(canvasCell(maskCanvas, ev).i);
+    });
+    reachCanvas.addEventListener('click', (ev) => {
+      if (!state.paint) selectToken(canvasCell(reachCanvas, ev).i);
+    });
 
     $('textWords').addEventListener('click', (ev) => {
       const word = ev.target.closest('.word');
@@ -530,6 +696,27 @@
 
     /* keyboard: focus a matrix (or the words) and walk the selection */
     const onMatrixKey = (ev) => {
+      if (state.paint) {
+        const N = state.N;
+        const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+        const m = moves[ev.key];
+        if (m) {
+          ev.preventDefault();
+          state.cursor.i = clamp(state.cursor.i + m[0], 0, N - 1);
+          state.cursor.j = clamp(state.cursor.j + m[1], 0, N - 1);
+          paintMask();
+          return;
+        }
+        if (ev.key === ' ' || ev.key === 'Enter') {
+          ev.preventDefault();
+          const { i, j } = state.cursor;
+          if (paintable(i, j)) {
+            setCell(i, j, !E.getBit(state.painted, i, j));
+            rebuild();
+          }
+          return;
+        }
+      }
       const steps = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 16, PageUp: -16 };
       if (steps[ev.key] != null) {
         ev.preventDefault();
