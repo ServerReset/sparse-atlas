@@ -52,6 +52,17 @@
 
 <section class="section wrap">
   <div class="section-head">
+    <h2>The same numbers, as a picture</h2>
+    <p>Every resident plotted by what it costs and what it reaches. Up and to the left is a better buy; the dashed line is the frontier - the patterns nothing else beats on both axes.</p>
+  </div>
+  <figure class="panel" style="padding: 16px">
+    <canvas id="scatterCanvas" class="plot-canvas" width="1024" height="480" aria-label="Scatter plot of compute cost against average reach for each pattern"></canvas>
+    <figcaption>compute (% of dense, log scale) vs average tokens visible</figcaption>
+  </figure>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
     <h2>The same numbers, sorted by price</h2>
     <p>Cheapest first. Coverage is the fraction of all token pairs that are reachable after L layers.</p>
   </div>

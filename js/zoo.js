@@ -69,7 +69,7 @@
         (i, j) => bit(R, i, j),
         (i, j) => (i === j ? [126, 231, 199] : [255, 184, 107]));
 
-      rows.push({ name: p.name, L: p.L, avgEdges, cost, avg: final.avg, coverage: final.coverage });
+      rows.push({ name: p.name, tagClass: p.tagClass, L: p.L, avgEdges, cost, avg: final.avg, coverage: final.coverage });
     }
 
     rows.sort((a, b) => a.cost - b.cost);
@@ -83,6 +83,82 @@
         '<td class="num">' + r.avg.toFixed(1) + '</td>' +
         '<td class="num' + (r.coverage > 0.99 ? ' good' : '') + '">' + (100 * r.coverage).toFixed(1) + '%</td>';
       tbody.appendChild(tr);
+    }
+
+    drawScatter(rows);
+  }
+
+  /* reach vs cost, log x. The dashed line is the Pareto frontier. */
+  function drawScatter(rows) {
+    const canvas = document.getElementById('scatterCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const padL = 70, padR = 30, padT = 30, padB = 52;
+    const xMin = 2, xMax = 110, yMax = 128;
+    const xAt = (v) => padL + ((Math.log10(v) - Math.log10(xMin)) / (Math.log10(xMax) - Math.log10(xMin))) * (W - padL - padR);
+    const yAt = (v) => H - padB - (v / yMax) * (H - padT - padB);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '12px ui-monospace, monospace';
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1;
+    for (const v of [2.5, 5, 10, 25, 50, 100]) {
+      const x = Math.round(xAt(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      ctx.fillText(v + '%', x - 12, H - padB + 20);
+    }
+    for (const v of [0, 32, 64, 96, 128]) {
+      const y = Math.round(yAt(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(String(v), 30, y + 4);
+    }
+
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillText('compute - % of dense (log)', padL, H - 14);
+    ctx.save();
+    ctx.translate(18, H / 2 + 60);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('average tokens visible', 0, 0);
+    ctx.restore();
+
+    const sorted = rows.slice().sort((a, b) => a.cost - b.cost || b.avg - a.avg);
+    const frontier = [];
+    let best = -1;
+    for (const r of sorted) {
+      if (r.avg > best) { frontier.push(r); best = r.avg; }
+    }
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(126,231,199,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    frontier.forEach((r, idx) => {
+      const x = xAt(r.cost), y = yAt(r.avg);
+      if (idx) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    const colorFor = (tagClass) =>
+      tagClass === 'mint' ? '#7ee7c7'
+        : tagClass === 'amber' ? '#ffb86b'
+          : tagClass === 'violet' ? '#a78bfa'
+            : '#8b98ad';
+
+    for (const r of rows) {
+      const x = xAt(r.cost), y = yAt(r.avg);
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = colorFor(r.tagClass);
+      ctx.fill();
+
+      ctx.font = '11px ui-monospace, monospace';
+      const tw = ctx.measureText(r.name).width;
+      const left = x + 8 + tw > W - padR;
+      ctx.fillStyle = 'rgba(232,238,247,0.8)';
+      ctx.fillText(r.name, left ? x - 8 - tw : x + 8, y < padT + 24 ? y + 18 : y - 7);
     }
   }
 

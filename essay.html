@@ -69,11 +69,25 @@
 
     <p>Four patterns, four personalities: linear, logarithmic, constant, chaotic. All of them "sparse". The word by itself tells you nothing. Reach tells you everything.</p>
 
+    <p>The golf page is that sentence turned into a game: full reach, least compute, par set by a machine that searched the same controls a player has. It keeps finding the same two answers - a hub, or a schedule - which are the only two ways structure is ever cheap: concentrate, or iterate.</p>
+
     <h2>Full reach is not full fidelity</h2>
 
     <p>Here is the part I care about most. Reach is a yes or no: <em>can influence</em>. It is not a measure of how much, or how well. A hub token connects everyone to everyone and is also a straw through which the whole sequence must drink. A dilated schedule reaches everything with a handful of edges, but every message travels along exactly one path of a particular length. A random graph is connected and incoherent.</p>
 
     <p>So sparse attention is not a free lunch with a smaller bill. It is a reallocation: you trade the redundancy of dense attention for structure, and structure is a prior. You are saying, in the shape of the mask, something about which relations deserve direct wires: neighbours, maybe; periodic positions, maybe; a few summary tokens, certainly. A learned pattern is a bet on content. A fixed pattern is a bet on geometry. Both are bets. The matrix is where the model writes down its theory of what matters.</p>
+
+    <h2>Reach is an upper bound</h2>
+
+    <p>One honesty note before the rest. Reach is computed on a boolean graph: it says a path exists, not that anything flows through it. In a real attention layer every edge has a weight, and a path is a product of weights - most paths are exponentially faint. A token that is technically reachable through six hops may contribute almost nothing by the time its signal arrives, averaged and re-averaged at every step.</p>
+
+    <p>So read the amber matrices generously: not <em>this token knows that token</em>, but <em>this token could know that token, if the weights cooperate</em>. Reach is an upper bound on influence, and a generous one. Sparse patterns are scaffolding; the weights decide what actually walks through.</p>
+
+    <blockquote>Reach is what you bought. Fidelity is what you can afford.</blockquote>
+
+    <h2>The pattern is a prior; the learned pattern is a posterior</h2>
+
+    <p>A fixed pattern is a statement made before seeing the data: neighbours matter, periods matter, hubs matter. A learned pattern - top-k selection, routing, clustering - is a statement made after: the mask becomes data-dependent, and there is no longer one reach graph but a distribution over graphs, one per input. The Atlas draws the fixed kind, because a picture needs a matrix. But the interesting designs live in between: a cheap static scaffold for the things that are almost always true, plus a few content-selected edges for the things that are true only here. Structure is cheap, selection is expensive, and the art is in how much of each.</p>
 
     <h2>The asymmetry of looking forward</h2>
 
