@@ -103,6 +103,8 @@
       }
       if (idx < combos.length) { setTimeout(step, 0); return; }
       pars[holeIdx] = best;
+      renderScorecard();
+      renderHoleChips();
       if (state.hole === holeIdx) { renderPar(); renderScore(); }
     }
     setTimeout(step, 0);
@@ -153,6 +155,7 @@
       scoreEl.classList.remove('good');
       $('scoreSub').textContent = 'not connected yet - every token must reach every other token';
       renderBest();
+      renderScorecard();
       return;
     }
 
@@ -173,6 +176,7 @@
       saveBests();
     }
     renderBest();
+    renderScorecard();
     renderHoleChips();
   }
 
@@ -194,7 +198,8 @@
     HOLES.forEach((h, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'hole-chip' + (i === state.hole ? ' active' : '') + (bests[i] != null ? ' done' : '');
+      const under = pars[i] != null && bests[i] != null && bests[i] <= pars[i] + 1e-9;
+      btn.className = 'hole-chip' + (i === state.hole ? ' active' : '') + (bests[i] != null ? ' done' : '') + (under ? ' under' : '');
       btn.textContent = String(i + 1);
       btn.title = `N=${h.N}, L=${h.L}` + (h.allowed ? ' - ' + h.allowed.map((k) => ({ w: 'window', s: 'stride', b: 'block', k: 'random' }[k])).join(', ') + ' only' : '');
       btn.addEventListener('click', () => {
@@ -207,6 +212,35 @@
         rebuild();
       });
       host.appendChild(btn);
+    });
+  }
+
+  function badgeFor(diff) {
+    if (diff <= -2) return { label: 'eagle', cls: 'eagle' };
+    if (diff < -0.05) return { label: 'birdie', cls: 'birdie' };
+    if (diff <= 0.05) return { label: 'par', cls: 'par' };
+    return { label: 'bogey', cls: 'bogey' };
+  }
+
+  function renderScorecard() {
+    const host = $('scorecard');
+    host.innerHTML = '';
+    HOLES.forEach((h, i) => {
+      const par = pars[i];
+      const best = bests[i];
+      const cell = document.createElement('div');
+      cell.className = 'scorecard-cell';
+      let badge = '';
+      if (par != null && best != null) {
+        const b = badgeFor(best - par);
+        badge = '<span class="badge ' + b.cls + '">' + b.label + '</span>';
+      }
+      cell.innerHTML =
+        '<span class="sc-hole">hole ' + (i + 1) + '</span>' +
+        '<span class="sc-par">par ' + (par == null ? '&middot;' : par.toFixed(1) + '%') + '</span>' +
+        '<span class="sc-best">' + (best == null ? '-' : best.toFixed(1) + '%') + '</span>' +
+        badge;
+      host.appendChild(cell);
     });
   }
 
@@ -281,8 +315,15 @@
       rebuild();
     });
     renderHoleChips();
+    renderScorecard();
     updateHoleControls();
     rebuild();
+
+    // warm every hole's par in the background so the scorecard fills in
+    HOLES.forEach((h, i) => {
+      if (i === state.hole) return;
+      setTimeout(() => startParSearch(i), 500 + i * 250);
+    });
     window.addEventListener('hashchange', () => { loadURL(); syncControls(); updateHoleControls(); rebuild(); });
   }
 

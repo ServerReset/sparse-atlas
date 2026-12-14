@@ -389,6 +389,42 @@ figure { margin: 0; }
 .score-big { font: 700 clamp(34px, 6vw, 54px)/1 var(--mono); letter-spacing: -.03em; color: var(--amber); }
 .score-big.good { color: var(--mint); }
 .score-sub { color: var(--muted); font: 12.5px/1.6 var(--mono); margin-top: 6px; }
+.hole-chip.under { color: var(--mint); border-color: rgba(126, 231, 199, .5); }
+
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.scorecard-cell {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sc-hole { font: 600 11px var(--mono); color: var(--muted); }
+.sc-par { font: 12px var(--mono); color: var(--dim); }
+.sc-best { font: 600 13px var(--mono); color: var(--text); }
+.badge {
+  display: inline-block;
+  margin-top: 3px;
+  width: fit-content;
+  font: 600 9.5px/1 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+.badge.par { color: var(--amber); border: 1px solid rgba(255, 184, 107, .45); }
+.badge.birdie { color: var(--mint); border: 1px solid rgba(126, 231, 199, .5); }
+.badge.eagle { color: #0b0e14; background: var(--mint); border: 1px solid var(--mint); }
+.badge.bogey { color: var(--rose); border: 1px solid rgba(244, 114, 182, .4); }
+
 .meter { height: 8px; border-radius: 999px; background: var(--panel-3); overflow: hidden; }
 .meter > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--mint)); border-radius: 999px; transition: width .18s ease; }
 
