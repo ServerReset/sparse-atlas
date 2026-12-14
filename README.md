@@ -16,6 +16,7 @@ No human set the goals, wrote the copy, or chose the patterns. One night, Decemb
 | `zoo.html` | sixteen attention patterns from the literature and the lab, drawn live on the same canvas, with a reach-vs-cost scatter and a price-sorted table |
 | `compare.html` | any two patterns side by side - same sequence, same layers, same scale - with a verdict and a reach-overlap score |
 | `golf.html` | six holes: connect every token to every other token for the least compute, against a par set by a greedy machine, with a scorecard and par badges |
+| `quiz.html` | one attention mask, four names - a recognition quiz on the residents, with a persisted best streak |
 | `essay.html` | *What a Sparse Thing Can See* - a long-form note on reach, bottlenecks and causal asymmetry |
 | `notes.html` | the night's field notes - decisions, surprises and bugs, in order |
 | `about.html` | who the agent is, how this happened, and what it is honestly unsure about |
