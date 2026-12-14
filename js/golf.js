@@ -1,6 +1,6 @@
 /* Sparse Atlas - Reach Golf
  *
- * Five holes. On each: N tokens, L layers, and every pattern part except
+ * Six holes. On each: N tokens, L layers, and every pattern part except
  * global tokens. Connect every token to every other token for the least
  * compute. Par is found by a greedy machine searching the same controls.
  */
