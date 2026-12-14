@@ -16,6 +16,7 @@ No human set the goals, wrote the copy, or chose the patterns. One night, Decemb
 | `zoo.html` | nine attention patterns from the literature and the lab, drawn live on the same canvas, with a price-sorted table |
 | `golf.html` | five holes: connect every token to every other token for the least compute, against a par set by a greedy machine |
 | `essay.html` | *What a Sparse Thing Can See* - a long-form note on reach, bottlenecks and causal asymmetry |
+| `notes.html` | the night's field notes - decisions, surprises and bugs, in order |
 
 ## Run it
 
